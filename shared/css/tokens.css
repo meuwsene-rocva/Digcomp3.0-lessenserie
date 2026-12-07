@@ -1,0 +1,477 @@
+/* ==========================================================================
+   DigComp 3.0 MBO Lessenserie — Design Tokens & Readability Modes
+   Framework: DigComp 3.0 (Cosgrove & Cachia, 2025, JRC144121,
+              doi:10.2760/0001149, CC BY 4.0) + JRC Errata (27 Jan 2026)
+   Offline-first: system font stacks only, zero external URLs or CDNs.
+   Contrast: Default & Dyslexia >= WCAG 2.1 AA; High-Contrast >= WCAG 2.1 AAA
+             (including combined High-Contrast + Dyslexia mode >= 8.69:1).
+   ========================================================================== */
+
+:root {
+  /* --- Font Stacks (100% System / Local Fonts) --- */
+  --dc-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  --dc-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --dc-font-dyslexia: "Atkinson Hyperlegible", Verdana, "Trebuchet MS", Tahoma, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --dc-font-body: var(--dc-font-sans);
+
+  /* --- Typography Scale & Rhythm --- */
+  --dc-font-scale: 1;
+  --dc-text-xs: 0.8125rem;
+  --dc-text-sm: 0.875rem;
+  --dc-text-base: 1rem;
+  --dc-text-lg: 1.125rem;
+  --dc-text-xl: clamp(1.2rem, 1.05rem + 0.8vw, 1.5rem);
+  --dc-text-2xl: clamp(1.35rem, 1.1rem + 1.3vw, 2rem);
+  --dc-line-height: 1.6;
+  --dc-leading: var(--dc-line-height);
+  --dc-letter-spacing: 0em;
+  --dc-tracking: var(--dc-letter-spacing);
+  --dc-word-spacing: 0em;
+  --dc-paragraph-gap: 0.9em;
+
+  /* --- Structural Spacing (px-clamped for xlarge stability at 390px) --- */
+  --dc-container-max: 1200px;
+  --dc-max-w: var(--dc-container-max);
+  --dc-container-pad: clamp(12px, 2.5vw, 24px);
+  --dc-space-1: 4px;
+  --dc-space-2: 8px;
+  --dc-space-3: 12px;
+  --dc-space-4: 16px;
+  --dc-space-5: 20px;
+  --dc-space-6: 24px;
+  --dc-space-8: 32px;
+  --dc-space-10: 40px;
+  --dc-space-12: 48px;
+  --dc-touch-min: 44px;
+
+  /* --- Radii & Borders --- */
+  --dc-radius-sm: 6px;
+  --dc-radius-md: 10px;
+  --dc-radius-lg: 14px;
+  --dc-radius-pill: 9999px;
+  --dc-border-width: 1.5px;
+
+  /* --- Elevation Shadows --- */
+  --dc-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.06), 0 1px 3px rgba(17, 24, 39, 0.05);
+  --dc-shadow-md: 0 4px 12px rgba(17, 24, 39, 0.08), 0 2px 4px rgba(17, 24, 39, 0.05);
+  --dc-shadow-lg: 0 14px 32px rgba(17, 24, 39, 0.16), 0 4px 12px rgba(17, 24, 39, 0.08);
+
+  /* --- Z-Index Layering Scale --- */
+  --dc-z-base: 1;
+  --dc-z-sticky: 100;
+  --dc-z-overlay: 200;
+  --dc-z-fullscreen: 900;
+  --dc-z-modal: 1000;
+  --dc-z-popover: 1050;
+  --dc-z-skip: 1100;
+
+  /* --- Motion --- */
+  --dc-transition-fast: 120ms ease;
+  --dc-transition-base: 180ms ease;
+
+  /* --- Neutral Surfaces (Default Light AA) --- */
+  --dc-bg: #f5f7fa;
+  --dc-surface: #ffffff;
+  --dc-surface-alt: #edf1f7;
+  --dc-surface-hover: #e2e8f2;
+  --dc-surface-inset: #f8fafc;
+  --dc-backdrop: rgba(17, 24, 39, 0.65);
+  --dc-overlay-scrim: rgba(245, 247, 250, 0.94);
+
+  /* --- Neutral Inks --- */
+  --dc-text: #111827;
+  --dc-text-secondary: #334155;
+  --dc-text-muted: #4b5563;
+  --dc-text-inverse: #ffffff;
+  --dc-disabled-bg: #e2e8f0;
+  --dc-disabled-text: #475569;
+
+  /* --- Neutral Borders --- */
+  --dc-border-subtle: #cbd5e1;
+  --dc-border: #64748b;
+  --dc-border-strong: #334155;
+
+  /* --- Focus Indicator (High-Vis Amber-Ochre + Inner Halo) --- */
+  --dc-focus-ring: #b45309;
+  --dc-focus: var(--dc-focus-ring);
+  --dc-ring-halo: #ffffff;
+  --dc-focus-width: 3px;
+  --dc-focus-offset: 2px;
+
+  /* --- Game Stars --- */
+  --dc-star-filled: #9e5300;
+  --dc-star-empty: #64748b;
+
+  /* --- Brand & Semantic Families (WCAG 2.1 AA >= 6.45:1 solid / >= 8.14:1 soft) --- */
+  --dc-primary: #154273;
+  --dc-primary-hover: #0f3157;
+  --dc-on-primary: #ffffff;
+  --dc-primary-soft: #e8f0fa;
+  --dc-primary-border: #3469a3;
+  --dc-primary-text: #10355e;
+
+  --dc-secondary: #0f5c6e;
+  --dc-secondary-hover: #0a4554;
+  --dc-on-secondary: #ffffff;
+  --dc-secondary-soft: #e6f3f6;
+  --dc-secondary-border: #2c7c8f;
+  --dc-secondary-text: #0b4654;
+
+  --dc-success: #146c43;
+  --dc-success-hover: #0f5132;
+  --dc-on-success: #ffffff;
+  --dc-success-soft: #e6f5ec;
+  --dc-success-border: #2b8257;
+  --dc-success-text: #0f5132;
+
+  --dc-warning: #8a4b00;
+  --dc-warning-hover: #6b3a00;
+  --dc-on-warning: #ffffff;
+  --dc-warning-soft: #fef6dc;
+  --dc-warning-border: #9e5c08;
+  --dc-warning-text: #6b3a00;
+
+  --dc-danger: #b42318;
+  --dc-danger-hover: #912018;
+  --dc-on-danger: #ffffff;
+  --dc-danger-soft: #fdeceb;
+  --dc-danger-border: #c93b2b;
+  --dc-danger-text: #8a1c13;
+
+  --dc-error: var(--dc-danger);
+  --dc-error-hover: var(--dc-danger-hover);
+  --dc-on-error: var(--dc-on-danger);
+  --dc-error-soft: var(--dc-danger-soft);
+  --dc-error-border: var(--dc-danger-border);
+  --dc-error-text: var(--dc-danger-text);
+
+  --dc-info: #0e5a8a;
+  --dc-info-hover: #0a4369;
+  --dc-on-info: #ffffff;
+  --dc-info-soft: #e6f3fb;
+  --dc-info-border: #2875a8;
+  --dc-info-text: #0b4870;
+
+  --dc-ai-explicit: #5b21b6;
+  --dc-ai-explicit-hover: #4c1d95;
+  --dc-on-ai-explicit: #ffffff;
+  --dc-ai-explicit-soft: #ede9fe;
+  --dc-ai-explicit-border: #7340cc;
+  --dc-ai-explicit-text: #4c1d95;
+
+  --dc-ai-implicit: #115e73;
+  --dc-ai-implicit-hover: #0c4657;
+  --dc-on-ai-implicit: #ffffff;
+  --dc-ai-implicit-soft: #e6f4f7;
+  --dc-ai-implicit-border: #2b788c;
+  --dc-ai-implicit-text: #0c4657;
+
+  /* --- 5 DigComp 3.0 Pillar Accent Families (Colorblind-Aware Hue Spacing) --- */
+  --dc-p1: #155799;
+  --dc-p1-soft: #e8f2fc;
+  --dc-p1-border: #2b70b5;
+  --dc-p1-text: #104478;
+
+  --dc-p2: #0d6464;
+  --dc-p2-soft: #e4f5f5;
+  --dc-p2-border: #1d7e7e;
+  --dc-p2-text: #094d4d;
+
+  --dc-p3: #6b2f8a;
+  --dc-p3-soft: #f4ebf9;
+  --dc-p3-border: #8446a6;
+  --dc-p3-text: #53216d;
+
+  --dc-p4: #9e3419;
+  --dc-p4-soft: #fdede8;
+  --dc-p4-border: #bc4c2e;
+  --dc-p4-text: #7d2711;
+
+  --dc-p5: #1f6632;
+  --dc-p5-soft: #e7f6ec;
+  --dc-p5-border: #318047;
+  --dc-p5-text: #164f26;
+
+  /* --- 4 MBO Level Accent Families --- */
+  --dc-n1: #26613a;
+  --dc-n1-soft: #e9f5ed;
+  --dc-n1-border: #3a7d50;
+  --dc-n1-text: #1b4a2b;
+
+  --dc-n2: #0e5a8a;
+  --dc-n2-soft: #e6f3fb;
+  --dc-n2-border: #2875a8;
+  --dc-n2-text: #0a456b;
+
+  --dc-n3: #3b429f;
+  --dc-n3-soft: #eceeff;
+  --dc-n3-border: #545cbb;
+  --dc-n3-text: #2c3280;
+
+  --dc-n4: #7f1d4e;
+  --dc-n4-soft: #fae9f1;
+  --dc-n4-border: #a1356a;
+  --dc-n4-text: #63153c;
+
+  /* --- Compatibility Aliases for Pillar/Level & Scoped Accent Defaults --- */
+  --dc-pillar-1: var(--dc-p1);
+  --dc-pillar-2: var(--dc-p2);
+  --dc-pillar-3: var(--dc-p3);
+  --dc-pillar-4: var(--dc-p4);
+  --dc-pillar-5: var(--dc-p5);
+
+  --dc-level-1: var(--dc-n1);
+  --dc-level-2: var(--dc-n2);
+  --dc-level-3: var(--dc-n3);
+  --dc-level-4: var(--dc-n4);
+
+  --dc-accent: var(--dc-primary);
+  --dc-accent-soft: var(--dc-primary-soft);
+  --dc-accent-border: var(--dc-primary-border);
+  --dc-accent-text: var(--dc-primary-text);
+}
+
+/* ==========================================================================
+   Root Font Scale Modes (100% -> 112.5% -> 125%)
+   ========================================================================== */
+
+:root {
+  font-size: 100%;
+}
+
+:root[data-dc-font-scale="large"] {
+  font-size: 112.5%;
+  --dc-font-scale: 1.125;
+}
+
+:root[data-dc-font-scale="xlarge"] {
+  font-size: 125%;
+  --dc-font-scale: 1.25;
+}
+
+/* ==========================================================================
+   Dyslexia-Friendly Mode (Warm Low-Glare Cream + Open Spacing)
+   Declared BEFORE High-Contrast so AAA overrides always win on conflict.
+   ========================================================================== */
+
+:root[data-dc-dyslexia="true"] {
+  --dc-font-body: var(--dc-font-dyslexia);
+  --dc-line-height: 1.75;
+  --dc-leading: 1.75;
+  --dc-letter-spacing: 0.04em;
+  --dc-tracking: 0.04em;
+  --dc-word-spacing: 0.14em;
+  --dc-paragraph-gap: 1.15em;
+
+  --dc-bg: #fdfaf2;
+  --dc-surface: #fffdf7;
+  --dc-surface-alt: #f4eee0;
+  --dc-surface-hover: #ebe3d0;
+  --dc-surface-inset: #f9f5ea;
+  --dc-overlay-scrim: rgba(253, 250, 242, 0.95);
+
+  --dc-text: #1c1917;
+  --dc-text-secondary: #334155;
+  --dc-text-muted: #4b5563;
+}
+
+/* ==========================================================================
+   High-Contrast Mode (Light AAA Polarity: >= 8.69:1 across ALL pairs)
+   ========================================================================== */
+
+:root[data-dc-high-contrast="true"] {
+  --dc-bg: #ffffff;
+  --dc-surface: #ffffff;
+  --dc-surface-alt: #f2f2f2;
+  --dc-surface-hover: #e5e5e5;
+  --dc-surface-inset: #ffffff;
+  --dc-backdrop: rgba(0, 0, 0, 0.78);
+  --dc-overlay-scrim: rgba(255, 255, 255, 0.96);
+
+  --dc-text: #000000;
+  --dc-text-secondary: #000000;
+  --dc-text-muted: #1f2937;
+  --dc-text-inverse: #ffffff;
+  --dc-disabled-bg: #e5e5e5;
+  --dc-disabled-text: #1f2937;
+
+  --dc-border-subtle: #000000;
+  --dc-border: #000000;
+  --dc-border-strong: #000000;
+  --dc-border-width: 2px;
+
+  --dc-shadow-sm: none;
+  --dc-shadow-md: none;
+  --dc-shadow-lg: none;
+
+  --dc-transition-fast: 0s;
+  --dc-transition-base: 0s;
+
+  --dc-focus-ring: #000000;
+  --dc-focus: #000000;
+  --dc-ring-halo: #ffdd00;
+  --dc-focus-width: 3px;
+  --dc-focus-offset: 3px;
+
+  --dc-star-filled: #5c2d00;
+  --dc-star-empty: #000000;
+
+  --dc-primary: #002b6b;
+  --dc-primary-hover: #001a42;
+  --dc-on-primary: #ffffff;
+  --dc-primary-soft: #eef4ff;
+  --dc-primary-border: #002b6b;
+  --dc-primary-text: #002b6b;
+
+  --dc-secondary: #004252;
+  --dc-secondary-hover: #002d38;
+  --dc-on-secondary: #ffffff;
+  --dc-secondary-soft: #ebf6f9;
+  --dc-secondary-border: #004252;
+  --dc-secondary-text: #004252;
+
+  --dc-success: #004d26;
+  --dc-success-hover: #003319;
+  --dc-on-success: #ffffff;
+  --dc-success-soft: #ebfaef;
+  --dc-success-border: #004d26;
+  --dc-success-text: #004d26;
+
+  --dc-warning: #5c2d00;
+  --dc-warning-hover: #3d1e00;
+  --dc-on-warning: #ffffff;
+  --dc-warning-soft: #fff8db;
+  --dc-warning-border: #5c2d00;
+  --dc-warning-text: #5c2d00;
+
+  --dc-danger: #8a0000;
+  --dc-danger-hover: #5e0000;
+  --dc-on-danger: #ffffff;
+  --dc-danger-soft: #ffeded;
+  --dc-danger-border: #8a0000;
+  --dc-danger-text: #8a0000;
+
+  --dc-error: #8a0000;
+  --dc-error-hover: #5e0000;
+  --dc-on-error: #ffffff;
+  --dc-error-soft: #ffeded;
+  --dc-error-border: #8a0000;
+  --dc-error-text: #8a0000;
+
+  --dc-info: #003d66;
+  --dc-info-hover: #002945;
+  --dc-on-info: #ffffff;
+  --dc-info-soft: #ebf6ff;
+  --dc-info-border: #003d66;
+  --dc-info-text: #003d66;
+
+  --dc-ai-explicit: #3b0078;
+  --dc-ai-explicit-hover: #26004f;
+  --dc-on-ai-explicit: #ffffff;
+  --dc-ai-explicit-soft: #f5efff;
+  --dc-ai-explicit-border: #3b0078;
+  --dc-ai-explicit-text: #3b0078;
+
+  --dc-ai-implicit: #004054;
+  --dc-ai-implicit-hover: #002a38;
+  --dc-on-ai-implicit: #ffffff;
+  --dc-ai-implicit-soft: #ebf6fa;
+  --dc-ai-implicit-border: #004054;
+  --dc-ai-implicit-text: #004054;
+
+  --dc-p1: #003575;
+  --dc-p1-soft: #eef4ff;
+  --dc-p1-border: #003575;
+  --dc-p1-text: #003575;
+
+  --dc-p2: #004a4a;
+  --dc-p2-soft: #eaf7f7;
+  --dc-p2-border: #004a4a;
+  --dc-p2-text: #004a4a;
+
+  --dc-p3: #4a0070;
+  --dc-p3-soft: #f7efff;
+  --dc-p3-border: #4a0070;
+  --dc-p3-text: #4a0070;
+
+  --dc-p4: #781700;
+  --dc-p4-soft: #fff0eb;
+  --dc-p4-border: #781700;
+  --dc-p4-text: #781700;
+
+  --dc-p5: #004d1a;
+  --dc-p5-soft: #ebf8ee;
+  --dc-p5-border: #004d1a;
+  --dc-p5-text: #004d1a;
+
+  --dc-n1: #004d22;
+  --dc-n1-soft: #ebf8ef;
+  --dc-n1-border: #004d22;
+  --dc-n1-text: #004d22;
+
+  --dc-n2: #003d6b;
+  --dc-n2-soft: #ebf5ff;
+  --dc-n2-border: #003d6b;
+  --dc-n2-text: #003d6b;
+
+  --dc-n3: #1d227a;
+  --dc-n3-soft: #f0f1ff;
+  --dc-n3-border: #1d227a;
+  --dc-n3-text: #1d227a;
+
+  --dc-n4: #610034;
+  --dc-n4-soft: #ffedf5;
+  --dc-n4-border: #610034;
+  --dc-n4-text: #610034;
+
+  --dc-pillar-1: #003575;
+  --dc-pillar-2: #004a4a;
+  --dc-pillar-3: #4a0070;
+  --dc-pillar-4: #781700;
+  --dc-pillar-5: #004d1a;
+
+  --dc-level-1: #004d22;
+  --dc-level-2: #003d6b;
+  --dc-level-3: #1d227a;
+  --dc-level-4: #610034;
+
+  --dc-accent: #002b6b;
+  --dc-accent-soft: #eef4ff;
+  --dc-accent-border: #002b6b;
+  --dc-accent-text: #002b6b;
+}
+
+/* ==========================================================================
+   Combined High-Contrast + Dyslexia Mode
+   Preserves warm low-glare cream surfaces while guaranteeing >= 8.69:1 AAA!
+   ========================================================================== */
+
+:root[data-dc-high-contrast="true"][data-dc-dyslexia="true"] {
+  --dc-bg: #fdfaf2;
+  --dc-surface: #fffdf7;
+  --dc-surface-alt: #f4eee0;
+  --dc-surface-hover: #ebe3d0;
+  --dc-surface-inset: #f9f5ea;
+  --dc-overlay-scrim: rgba(253, 250, 242, 0.96);
+
+  --dc-text: #000000;
+  --dc-text-secondary: #000000;
+  --dc-text-muted: #1f2937;
+  --dc-border-subtle: #000000;
+  --dc-border: #000000;
+  --dc-border-strong: #000000;
+  --dc-focus-ring: #000000;
+  --dc-focus: #000000;
+  --dc-ring-halo: #ffdd00;
+}
+
+/* ==========================================================================
+   Reduced Motion Preference
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dc-transition-fast: 0.01ms;
+    --dc-transition-base: 0.01ms;
+  }
+}

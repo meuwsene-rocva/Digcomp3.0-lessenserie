@@ -1,0 +1,726 @@
+/* ==========================================================================
+   DigComp 3.0 MBO Lessenserie — Shared 3-Stage Game Shell HUD & Primitives
+   Depends on: shared/css/tokens.css, shared/css/base.css
+   Engineered for 1024x600 Chromebooks, dual fullscreen, keyboard + click-to-place,
+   and reusable direct-manipulation UI primitives for engines M01-M16 + capstone.
+   ========================================================================== */
+
+/* ==========================================================================
+   Outer Game Shell & Dual Fullscreen (Native :fullscreen + CSS Fallback)
+   ========================================================================== */
+
+.dc-game-shell,
+[data-dc-game-root] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background-color: var(--dc-surface);
+  color: var(--dc-text);
+  border: 2px solid var(--dc-border-subtle);
+  border-radius: var(--dc-radius-lg);
+  box-shadow: var(--dc-shadow-md);
+  overflow: hidden;
+}
+
+.dc-game-shell:fullscreen,
+[data-dc-game-root]:fullscreen,
+.dc-game-shell--fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--dc-z-fullscreen);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background-color: var(--dc-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.dc-game-shell:fullscreen::backdrop,
+[data-dc-game-root]:fullscreen::backdrop {
+  background-color: var(--dc-bg);
+}
+
+.dc-game-shell:fullscreen .dc-game-stage,
+[data-dc-game-root]:fullscreen .dc-game-stage,
+.dc-game-shell--fullscreen .dc-game-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ==========================================================================
+   Compact Game HUD (Tuned <= 110px on 1024x600 Chromebooks)
+   ========================================================================== */
+
+.dc-game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 6px var(--dc-space-3);
+  padding: var(--dc-space-2) var(--dc-space-3);
+  background-color: var(--dc-surface-alt);
+  border-bottom: var(--dc-border-width) solid var(--dc-border-subtle);
+  min-width: 0;
+}
+
+.dc-game-hud__title {
+  margin: 0;
+  font-size: var(--dc-text-base);
+  font-weight: 800;
+  color: var(--dc-text);
+  line-height: 1.25;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.dc-game-hud__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dc-game-hud__controls [data-dc-action="toggle-audio"][aria-pressed="false"]:where(:not(:disabled):not([aria-disabled="true"])) {
+  background-color: var(--dc-surface);
+  color: var(--dc-text);
+  border-color: var(--dc-border);
+}
+
+.dc-game-hud__controls [data-dc-action="toggle-audio"][aria-pressed="false"]:hover:where(:not(:disabled):not([aria-disabled="true"])) {
+  background-color: var(--dc-surface-alt);
+  color: var(--dc-text);
+  border-color: var(--dc-border-strong);
+}
+
+.dc-game-hud__controls [data-dc-action="toggle-audio"][aria-pressed="true"]:where(:not(:disabled):not([aria-disabled="true"])) {
+  background-color: var(--dc-primary);
+  color: var(--dc-on-primary);
+  border-color: var(--dc-primary);
+}
+
+.dc-game-hud__controls [data-dc-action="toggle-audio"][aria-pressed="true"]:hover:where(:not(:disabled):not([aria-disabled="true"])) {
+  background-color: var(--dc-primary-hover);
+  color: var(--dc-on-primary);
+  border-color: var(--dc-primary-hover);
+}
+
+/* --- Score Badge & 0-3 Star Rating --- */
+.dc-score-badge,
+[data-dc-score] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--dc-radius-pill);
+  background-color: var(--dc-surface);
+  color: var(--dc-text);
+  border: var(--dc-border-width) solid var(--dc-border);
+  font-size: var(--dc-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dc-stars,
+[data-dc-stars] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--dc-radius-pill);
+  background-color: var(--dc-surface);
+  border: var(--dc-border-width) solid var(--dc-border);
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--dc-star-filled);
+  letter-spacing: 0.04em;
+}
+
+.dc-stars .dc-star--empty,
+.dc-stars [data-filled="false"] {
+  color: var(--dc-star-empty);
+}
+
+/* ==========================================================================
+   3-Stage Progression Bar (Ronde 1: Basis -> 2: Kernmissie -> 3: Verdieping)
+   Supports placement EITHER inside .dc-game-hud OR directly inside .dc-game-shell.
+   ========================================================================== */
+
+.dc-stage-bar,
+[data-dc-stage-indicator] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex-shrink: 0;
+  gap: var(--dc-space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.dc-game-shell > .dc-stage-bar,
+.dc-game-shell > [data-dc-stage-indicator] {
+  padding: var(--dc-space-2) var(--dc-space-3);
+  background-color: var(--dc-surface-alt);
+  border-bottom: var(--dc-border-width) solid var(--dc-border-subtle);
+}
+
+.dc-game-hud .dc-stage-bar,
+.dc-game-hud [data-dc-stage-indicator] {
+  flex: 1 1 280px;
+  max-width: 440px;
+}
+
+.dc-stage-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: var(--dc-radius-sm);
+  background-color: var(--dc-surface);
+  color: var(--dc-text-secondary);
+  border: var(--dc-border-width) solid var(--dc-border);
+  font-size: var(--dc-text-xs);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dc-stage-step--active,
+.dc-stage-step[aria-current="step"] {
+  background-color: var(--dc-primary-soft);
+  color: var(--dc-primary-text);
+  border: 2px solid var(--dc-primary);
+  box-shadow: inset 0 -3px 0 var(--dc-primary);
+  font-weight: 800;
+}
+
+.dc-stage-step--done,
+.dc-stage-step[data-stage-status="done"] {
+  background-color: var(--dc-success-soft);
+  color: var(--dc-success-text);
+  border: 2px solid var(--dc-success-border);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Diagnostic Feedback Banner & Level-Calibrated Hint Box
+   ========================================================================== */
+
+.dc-feedback,
+[data-dc-feedback] {
+  flex-shrink: 0;
+  padding: var(--dc-space-2) var(--dc-space-3);
+  font-size: var(--dc-text-sm);
+  font-weight: 600;
+  line-height: 1.45;
+  border-bottom: var(--dc-border-width) solid var(--dc-border-subtle);
+  border-left: 5px solid var(--dc-info);
+  background-color: var(--dc-info-soft);
+  color: var(--dc-info-text);
+  overflow-wrap: anywhere;
+}
+
+.dc-feedback:empty,
+[data-dc-feedback]:empty {
+  display: none;
+}
+
+.dc-feedback[data-type="info"],
+[data-dc-feedback][data-type="info"],
+.dc-feedback--info {
+  background-color: var(--dc-info-soft);
+  color: var(--dc-info-text);
+  border-left-color: var(--dc-info);
+  border-bottom-color: var(--dc-info-border);
+}
+
+.dc-feedback[data-type="success"],
+[data-dc-feedback][data-type="success"],
+.dc-feedback--success {
+  background-color: var(--dc-success-soft);
+  color: var(--dc-success-text);
+  border-left-color: var(--dc-success);
+  border-bottom-color: var(--dc-success-border);
+}
+
+.dc-feedback[data-type="warning"],
+[data-dc-feedback][data-type="warning"],
+.dc-feedback--warning {
+  background-color: var(--dc-warning-soft);
+  color: var(--dc-warning-text);
+  border-left-color: var(--dc-warning);
+  border-bottom-color: var(--dc-warning-border);
+}
+
+.dc-feedback[data-type="error"],
+[data-dc-feedback][data-type="error"],
+.dc-feedback--error {
+  background-color: var(--dc-error-soft);
+  color: var(--dc-error-text);
+  border-left-color: var(--dc-error);
+  border-bottom-color: var(--dc-error-border);
+}
+
+.dc-hint-box {
+  flex-shrink: 0;
+  padding: var(--dc-space-3) var(--dc-space-4);
+  background-color: var(--dc-warning-soft);
+  color: var(--dc-warning-text);
+  border-bottom: var(--dc-border-width) solid var(--dc-warning-border);
+  border-left: 5px solid var(--dc-warning);
+  font-size: var(--dc-text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Main Simulation Stage & Stage Completion Overlay
+   ========================================================================== */
+
+.dc-game-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 340px;
+  min-width: 0;
+  padding: var(--dc-space-4);
+  background-color: var(--dc-surface-inset);
+  color: var(--dc-text);
+  overflow-wrap: anywhere;
+}
+
+.dc-stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--dc-z-overlay);
+  display: flex;
+  padding: var(--dc-space-4);
+  background-color: var(--dc-overlay-scrim);
+  overflow-y: auto;
+}
+
+.dc-stage-overlay > * {
+  margin: auto;
+  width: 100%;
+  max-width: 28rem;
+  padding: var(--dc-space-5);
+  background-color: var(--dc-surface);
+  color: var(--dc-text);
+  border: 2px solid var(--dc-primary);
+  border-radius: var(--dc-radius-lg);
+  box-shadow: var(--dc-shadow-lg);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Universal Interactive Primitives (M01-M16 + Capstone)
+   Pointer + Click-to-Place + Keyboard Parity & Non-Color-Only State Cues
+   ========================================================================== */
+
+.dc-selectable {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dc-space-2);
+  width: 100%;
+  min-height: var(--dc-touch-min);
+  min-width: var(--dc-touch-min);
+  padding: 0.6rem 0.85rem;
+  font-family: inherit;
+  font-size: var(--dc-text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  background-color: var(--dc-surface);
+  color: var(--dc-text);
+  border: 2px solid var(--dc-border);
+  border-radius: var(--dc-radius-md);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--dc-transition-fast),
+    border-color var(--dc-transition-fast),
+    box-shadow var(--dc-transition-fast);
+}
+
+.dc-selectable + .dc-selectable {
+  margin-top: var(--dc-space-2);
+}
+
+.dc-selectable:hover:where(:not(:disabled):not([aria-disabled="true"])) {
+  background-color: var(--dc-surface-hover);
+  border-color: var(--dc-border-strong);
+}
+
+.dc-selected,
+.dc-selectable.dc-selected,
+.dc-selectable[aria-selected="true"],
+.dc-selectable[aria-pressed="true"],
+.dc-selectable[aria-checked="true"] {
+  position: relative;
+  background-color: var(--dc-primary-soft);
+  color: var(--dc-primary-text);
+  border: 2px solid var(--dc-primary);
+  box-shadow: inset 5px 0 0 var(--dc-primary);
+  font-weight: 700;
+}
+
+.dc-selected:focus-visible:where(:not(:disabled):not([aria-disabled="true"])),
+.dc-selectable.dc-selected:focus-visible:where(:not(:disabled):not([aria-disabled="true"])),
+.dc-selectable[aria-selected="true"]:focus-visible:where(:not(:disabled):not([aria-disabled="true"])),
+.dc-selectable[aria-pressed="true"]:focus-visible:where(:not(:disabled):not([aria-disabled="true"])),
+.dc-selectable[aria-checked="true"]:focus-visible:where(:not(:disabled):not([aria-disabled="true"])) {
+  box-shadow:
+    inset 5px 0 0 var(--dc-primary),
+    0 0 0 var(--dc-focus-offset) var(--dc-ring-halo);
+}
+
+.dc-selected:not([data-no-check]),
+.dc-selectable.dc-selected:not([data-no-check]),
+.dc-selectable[aria-selected="true"]:not([data-no-check]),
+.dc-selectable[aria-pressed="true"]:not([data-no-check]),
+.dc-selectable[aria-checked="true"]:not([data-no-check]) {
+  padding-right: 2.5rem;
+}
+
+.dc-selected:not([data-no-check])::after,
+.dc-selectable.dc-selected:not([data-no-check])::after,
+.dc-selectable[aria-selected="true"]:not([data-no-check])::after,
+.dc-selectable[aria-pressed="true"]:not([data-no-check])::after,
+.dc-selectable[aria-checked="true"]:not([data-no-check])::after {
+  content: "\2713";
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--dc-primary);
+  color: var(--dc-on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.dc-selectable:disabled,
+.dc-selectable[aria-disabled="true"],
+.dc-selected:disabled,
+.dc-selected[aria-disabled="true"],
+.dc-selectable.dc-selected:disabled,
+.dc-selectable.dc-selected[aria-disabled="true"],
+.dc-selectable[aria-selected="true"]:disabled,
+.dc-selectable[aria-selected="true"][aria-disabled="true"],
+.dc-selectable[aria-pressed="true"]:disabled,
+.dc-selectable[aria-pressed="true"][aria-disabled="true"],
+.dc-selectable[aria-checked="true"]:disabled,
+.dc-selectable[aria-checked="true"][aria-disabled="true"] {
+  background-color: var(--dc-disabled-bg);
+  color: var(--dc-disabled-text);
+  border-color: var(--dc-border);
+  border-style: dashed;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.dc-selectable[aria-disabled="true"]:focus-visible,
+.dc-selected[aria-disabled="true"]:focus-visible {
+  box-shadow: 0 0 0 var(--dc-focus-offset) var(--dc-ring-halo);
+}
+
+.dc-selected:not([data-no-check]):disabled::after,
+.dc-selected:not([data-no-check])[aria-disabled="true"]::after,
+.dc-selectable.dc-selected:not([data-no-check]):disabled::after,
+.dc-selectable.dc-selected:not([data-no-check])[aria-disabled="true"]::after,
+.dc-selectable[aria-selected="true"]:not([data-no-check]):disabled::after,
+.dc-selectable[aria-selected="true"]:not([data-no-check])[aria-disabled="true"]::after,
+.dc-selectable[aria-pressed="true"]:not([data-no-check]):disabled::after,
+.dc-selectable[aria-pressed="true"]:not([data-no-check])[aria-disabled="true"]::after,
+.dc-selectable[aria-checked="true"]:not([data-no-check]):disabled::after,
+.dc-selectable[aria-checked="true"]:not([data-no-check])[aria-disabled="true"]::after {
+  background-color: var(--dc-disabled-text);
+  color: var(--dc-text-inverse);
+}
+
+/* --- Click-to-Place / Drag-and-Drop Zones --- */
+.dc-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dc-space-2);
+  min-height: 76px;
+  width: 100%;
+  min-width: 0;
+  padding: var(--dc-space-3);
+  background-color: var(--dc-surface);
+  color: var(--dc-text);
+  border: 2px dashed var(--dc-border);
+  border-radius: var(--dc-radius-md);
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--dc-transition-fast),
+    border-color var(--dc-transition-fast),
+    box-shadow var(--dc-transition-fast);
+}
+
+.dc-dropzone + .dc-dropzone {
+  margin-top: var(--dc-space-2);
+}
+
+.dc-dropzone--active,
+.dc-dropzone[data-drop-active="true"] {
+  border-style: solid;
+  border-width: 2.5px;
+  border-color: var(--dc-primary);
+  background-color: var(--dc-primary-soft);
+  color: var(--dc-primary-text);
+  box-shadow: 0 0 0 3px var(--dc-primary-soft);
+  cursor: pointer;
+}
+
+.dc-dropzone--success {
+  border-style: solid;
+  border-color: var(--dc-success-border);
+  background-color: var(--dc-success-soft);
+  color: var(--dc-success-text);
+}
+
+.dc-dropzone--error {
+  border-style: solid;
+  border-color: var(--dc-error-border);
+  background-color: var(--dc-error-soft);
+  color: var(--dc-error-text);
+}
+
+/* --- Live Simulation Meter (CO2, Security, Privacy, Wellbeing, Tone) --- */
+.dc-meter {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 18px;
+  margin-top: var(--dc-space-2);
+  background-color: var(--dc-surface-alt);
+  border: var(--dc-border-width) solid var(--dc-border);
+  border-radius: var(--dc-radius-pill);
+  overflow: hidden;
+}
+
+.dc-meter__fill,
+.dc-meter__bar,
+.dc-meter > span,
+.dc-meter > div {
+  display: block;
+  height: 100%;
+  background-color: var(--dc-primary);
+  border-radius: var(--dc-radius-pill);
+  transition: width var(--dc-transition-base), background-color var(--dc-transition-fast);
+}
+
+.dc-meter--good .dc-meter__fill,
+.dc-meter--good .dc-meter__bar,
+.dc-meter--good > span,
+.dc-meter--good > div,
+.dc-meter--success .dc-meter__fill,
+.dc-meter--success .dc-meter__bar,
+.dc-meter--success > span,
+.dc-meter--success > div {
+  background-color: var(--dc-success);
+}
+
+.dc-meter--warn .dc-meter__fill,
+.dc-meter--warn .dc-meter__bar,
+.dc-meter--warn > span,
+.dc-meter--warn > div,
+.dc-meter--warning .dc-meter__fill,
+.dc-meter--warning .dc-meter__bar,
+.dc-meter--warning > span,
+.dc-meter--warning > div {
+  background-color: var(--dc-warning);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    rgba(255, 255, 255, 0.25) 6px,
+    rgba(255, 255, 255, 0.25) 12px
+  );
+}
+
+.dc-meter--danger .dc-meter__fill,
+.dc-meter--danger .dc-meter__bar,
+.dc-meter--danger > span,
+.dc-meter--danger > div {
+  background-color: var(--dc-danger);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 255, 255, 0.3) 4px,
+    rgba(255, 255, 255, 0.3) 8px
+  );
+}
+
+/* --- Responsive Two-Column Engine Workspace --- */
+.dc-split-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--dc-space-4);
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.dc-split-pane--aside {
+  grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+}
+
+.dc-split-pane--wide-left {
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);
+}
+
+.dc-split-pane > * {
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints for Game Shell & Primitives
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  :root[data-dc-font-scale="xlarge"] .dc-split-pane,
+  :root[data-dc-font-scale="xlarge"] .dc-split-pane--aside,
+  :root[data-dc-font-scale="xlarge"] .dc-split-pane--wide-left {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dc-split-pane,
+  .dc-split-pane--aside,
+  .dc-split-pane--wide-left {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dc-game-hud .dc-stage-bar,
+  .dc-game-hud [data-dc-stage-indicator] {
+    max-width: none;
+  }
+}
+
+@media (max-width: 680px) {
+  :root[data-dc-font-scale="xlarge"] .dc-stage-bar,
+  :root[data-dc-font-scale="xlarge"] [data-dc-stage-indicator],
+  :root[data-dc-dyslexia="true"] .dc-stage-bar,
+  :root[data-dc-dyslexia="true"] [data-dc-stage-indicator] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .dc-stage-bar,
+  [data-dc-stage-indicator] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dc-game-stage {
+    min-height: 280px;
+    padding: var(--dc-space-3);
+  }
+}
+
+/* ==========================================================================
+   Forced-Colors Game State Safeguards
+   (High-Contrast AAA borders are driven directly by --dc-border-width and
+    AAA semantic/neutral border tokens in tokens.css without clobbering accents)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  .dc-meter__fill,
+  .dc-meter__bar,
+  .dc-meter .dc-meter__fill,
+  .dc-meter .dc-meter__bar,
+  .dc-meter > span,
+  .dc-meter > div {
+    background-color: Highlight;
+    background-image: none;
+    border: 2px solid ButtonText;
+  }
+
+  .dc-selected:where(:not(:disabled):not([aria-disabled="true"])),
+  .dc-selectable.dc-selected:where(:not(:disabled):not([aria-disabled="true"])),
+  .dc-selectable[aria-selected="true"]:where(:not(:disabled):not([aria-disabled="true"])),
+  .dc-selectable[aria-pressed="true"]:where(:not(:disabled):not([aria-disabled="true"])),
+  .dc-selectable[aria-checked="true"]:where(:not(:disabled):not([aria-disabled="true"])),
+  .dc-stage-step--active,
+  .dc-stage-step[aria-current="step"],
+  .dc-dropzone--active,
+  .dc-dropzone[data-drop-active="true"] {
+    border: 3px solid Highlight;
+  }
+
+  [data-dc-action="toggle-audio"][aria-pressed="true"]:where(:not(:disabled):not([aria-disabled="true"])),
+  [data-dc-action="toggle-audio"][aria-pressed="true"]:hover:where(:not(:disabled):not([aria-disabled="true"])),
+  .dc-game-hud__controls [data-dc-action="toggle-audio"][aria-pressed="true"]:where(:not(:disabled):not([aria-disabled="true"])),
+  .dc-game-hud__controls [data-dc-action="toggle-audio"][aria-pressed="true"]:hover:where(:not(:disabled):not([aria-disabled="true"])) {
+    background-color: Highlight;
+    color: HighlightText;
+    border: 3px solid Highlight;
+  }
+
+  .dc-selectable:disabled,
+  .dc-selectable[aria-disabled="true"],
+  .dc-selected:disabled,
+  .dc-selected[aria-disabled="true"],
+  .dc-selectable.dc-selected:disabled,
+  .dc-selectable.dc-selected[aria-disabled="true"],
+  .dc-selectable[aria-selected="true"]:disabled,
+  .dc-selectable[aria-selected="true"][aria-disabled="true"],
+  .dc-selectable[aria-pressed="true"]:disabled,
+  .dc-selectable[aria-pressed="true"][aria-disabled="true"],
+  .dc-selectable[aria-checked="true"]:disabled,
+  .dc-selectable[aria-checked="true"][aria-disabled="true"],
+  [data-dc-action="toggle-audio"]:disabled,
+  [data-dc-action="toggle-audio"][aria-disabled="true"] {
+    background-color: Canvas;
+    color: GrayText;
+    border: 2px dashed GrayText;
+  }
+
+  .dc-selected:not([data-no-check]):disabled::after,
+  .dc-selected:not([data-no-check])[aria-disabled="true"]::after,
+  .dc-selectable.dc-selected:not([data-no-check]):disabled::after,
+  .dc-selectable.dc-selected:not([data-no-check])[aria-disabled="true"]::after,
+  .dc-selectable[aria-selected="true"]:not([data-no-check]):disabled::after,
+  .dc-selectable[aria-selected="true"]:not([data-no-check])[aria-disabled="true"]::after,
+  .dc-selectable[aria-pressed="true"]:not([data-no-check]):disabled::after,
+  .dc-selectable[aria-pressed="true"]:not([data-no-check])[aria-disabled="true"]::after,
+  .dc-selectable[aria-checked="true"]:not([data-no-check]):disabled::after,
+  .dc-selectable[aria-checked="true"]:not([data-no-check])[aria-disabled="true"]::after {
+    background-color: Canvas;
+    color: GrayText;
+    border: 1px solid GrayText;
+  }
+}

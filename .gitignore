@@ -1,0 +1,37 @@
+# Internal agent & orchestration workspace (never commit or publish)
+.agents/
+
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node dependencies
+node_modules/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Test & Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+
+# Static site staging output (GitHub Pages workflow)
+_site/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local environment secrets (keep example template)
+.env
+.env.*
+!.env.example
+
+# Editor swap & backup files
+*.swp
+*.swo
+*~
